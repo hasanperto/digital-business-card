@@ -1,0 +1,97 @@
+# SEO Uyumlu URL Yapısı
+# Dijital Kartvizit Sistemi
+
+# Apache Rewrite Engine'i Etkinleştir
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # HTTPS'e Yönlendir (Güvenlik için önerilir)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # www olmayan URL'ye yönlendir (veya tam tersi)
+    # RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+    # RewriteRule ^(.*)$ http://%1/$1 [R=301,L]
+
+    # SEO Uyumlu Kartvizit URL'leri
+    # /username yerine /card.php?slug=username
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/(admin|user|uploads)
+    RewriteCond %{REQUEST_URI} ^/([a-z0-9\-]+)/?$
+    RewriteRule ^([a-z0-9\-]+)/?$ card.php?slug=$1 [L,QSA]
+
+    # Dosya uzantılarını gizle (opsiyonel)
+    # RewriteCond %{REQUEST_FILENAME} !-d
+    # RewriteCond %{REQUEST_FILENAME}\.php -f
+    # RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+</IfModule>
+
+# Güvenlik Başlıkları
+<IfModule mod_headers.c>
+    # XSS Koruması
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Clickjacking Koruması
+    Header always append X-Frame-Options SAMEORIGIN
+    
+    # MIME-Type Sniffing Koruması
+    Header set X-Content-Type-Options nosniff
+    
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Gzip Sıkıştırma (Hız için)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>
+
+# Tarayıcı Cache Ayarları (Performans için)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    ExpiresByType application/pdf "access plus 1 month"
+    ExpiresByType text/html "access plus 1 hour"
+</IfModule>
+
+# Dizin Listelemeyi Engelle
+Options -Indexes
+
+# PHP Hata Gösterimini Kapat (Güvenlik için)
+php_flag display_errors On
+
+# Dosya Yükleme Limiti
+php_value upload_max_filesize 10M
+php_value post_max_size 10M
+
+# Hassas Dosyalara Erişimi Engelle
+<FilesMatch "^(config\.php|database\.sql|\.env|\.git)">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Hata Sayfaları (Özelleştirilebilir)
+ErrorDocument 404 /404.php
+ErrorDocument 403 /403.php
+ErrorDocument 500 /500.php
+

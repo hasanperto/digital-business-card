@@ -1,0 +1,45 @@
+# Robots.txt - Dijital Kartvizit Sistemi
+# Arama motorlarına site içeriğinizi nasıl taramaları gerektiğini söyler
+
+User-agent: *
+
+# İzin verilen sayfalar
+Allow: /
+Allow: /card.php
+Allow: /uploads/*.jpg
+Allow: /uploads/*.jpeg
+Allow: /uploads/*.png
+Allow: /uploads/*.gif
+
+# Yasaklanan dizinler ve dosyalar
+Disallow: /admin/
+Disallow: /user/
+Disallow: /config.php
+Disallow: /database.sql
+
+# Sitemap konumu (SITE_URL'inizi buraya yazın)
+Sitemap: http://localhost/sitemap.php
+
+# Tarama hızı (saniye)
+Crawl-delay: 1
+
+# Özel bot kuralları
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Kötü niyetli botları engelle
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: MJ12bot
+Disallow: /
+
+User-agent: DotBot
+Disallow: /
+
